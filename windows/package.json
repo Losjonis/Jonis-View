@@ -1,6 +1,6 @@
 {
   "name": "jonis-video-capture",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Visor de capturadoras USB para Windows",
   "author": "Jonis",
