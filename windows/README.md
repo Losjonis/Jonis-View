@@ -1,6 +1,6 @@
 # Jonis View
 
-USB UVC capture device viewer for Windows, featuring a dark interface with soft pink accents. Live video, selectable audio input and output, volume control, fullscreen mode (F, Esc, double-click), fit/fill display options, and local preferences. Supports saving PNG screenshots, MP4 clips, and the last few seconds of the signal. Everything is processed locally.
+USB UVC capture device viewer for Windows, featuring a dark interface with soft pink accents. Live video, selectable audio input and output, volume control, fullscreen mode (F, Esc, double-click), fit/fill/4:3 display options, sharp scaling, always on top, a mini window, a low latency mode, and local preferences. Supports saving PNG screenshots, MP4 clips, and the last few seconds of the signal. Optional Discord Rich Presence. Everything is processed locally; see [PRIVACY.md](../PRIVACY.md).
 
 ## Run
 
@@ -32,7 +32,7 @@ Electron with an isolated, sandboxed renderer and no Node.js access in the UI. U
 
 ## Screenshots and clips (Windows 0.2.0)
 
-P saves a PNG at the received resolution. R starts or stops an H.264/AAC MP4 recording. In Settings, enable a 15-, 30-, or 60-second replay buffer; B saves that interval (or whatever is available if you have just enabled it). Saving a replay starts a new history buffer. Replay is disabled by default and is turned off when changing the source, format, or audio.
+P saves a PNG at the received resolution. R starts or stops an H.264/AAC MP4 recording. In Settings, enable a 15-, 30-, or 60-second replay buffer; B saves that interval (or whatever is available if you have just enabled it). Saving a replay starts a new history buffer. Replay is disabled by default. Since 0.4.0 the chosen length is remembered: replay restarts by itself when the signal returns, after a restart of the app, and after changing the source, format, or audio. In the window a "Replay active" label is shown; in fullscreen and in the mini window only a small icon.
 
 Files are saved to Videos/Jonis View; Settings lets you change and open the folder. Volume and mute affect monitoring, not recorded audio. Controls are also available in fullscreen mode. The counter indicates manual recording. Disconnecting or closing finalizes the clip; wait while it is being exported.
 
@@ -49,3 +49,13 @@ Settings → Export with GPU enables H.264 encoding through NVIDIA NVENC, Intel 
 The app uses Windows' first preferred language at startup. It supports Spanish, English, French, German, Swedish, and Russian, just like the website. Regional variants share the same translation (for example, es-MX and es-ES). If the language is not supported, the app defaults to English. Restart the app after changing the Windows language. System preferences and device names are not modified. The physical F/M/P/R/B shortcuts also work with a Russian keyboard layout.
 
 The editable translation catalog is located at `src/translations.txt` (columns: es, en, fr, de, sv, ru). Run `npm run build:i18n` after editing it, and `npm run test:languages` to test all six languages and the English fallback.
+
+## Low latency and picture (Windows 0.4.0)
+
+Settings → **Low latency** draws each frame as soon as it arrives and plays audio through a low-latency path; the top bar shows the measured app delay. **Audio delay** (0–250 ms) lines sound up with the picture. The picture button in the bottom bar opens: Fit, Fill, Force 4:3 (for 4:3 sources stretched to 16:9), Sharp scaling (pixel art, retro consoles), Always on top and Mini window (480×270, bottom right, always on top). These choices are remembered, except the mini window.
+
+## Discord Rich Presence (Windows 0.4.0)
+
+Off by default. The Discord button in the top bar opens the settings. **Jonis View** mode shows the capture device and whether there is a signal. **Game** mode shows "Playing <game>" with the console you choose from a full list; recent games are kept as shortcuts. Without signal, Discord falls back to Jonis View until the signal returns. The **Refresh** button reconnects to Discord. Information is sent only to the Discord app on the same computer, through its local connection; Jonis Apps receives nothing. See [PRIVACY.md](../PRIVACY.md).
+
+The image key `jonis_view` must exist in the Discord application's Rich Presence art assets; `npm run discord:asset` creates `build/discord/jonis_view.png`.

@@ -14,11 +14,11 @@ Official website: https://jonisapps.com.
 
 | Directory | Version | Platform |
 | --- | --- | --- |
-| windows/ | 0.3.0 | Windows 10/11 x64 |
+| windows/ | 0.4.0 | Windows 10/11 x64 |
 | macos/ | 0.1.2 | macOS Intel and Apple Silicon |
 | linux/ | 0.1.2 | Linux x64 |
 
-Windows 0.3.0 supports PNG screenshots, MP4 clips, recent-footage saving, optional GPU export and six languages. The macOS and Linux 0.1.2 editions are viewers without these recording features.
+Windows 0.4.0 supports PNG screenshots, MP4 clips, recent-footage saving, optional GPU export, six languages, a low latency mode, picture options (4:3, sharp scaling, always on top, mini window) and optional Discord Rich Presence. Windows 0.4.0 is on its way to the Microsoft Store; the latest portable EXE on Releases is 0.3.0. The macOS and Linux 0.1.2 editions are viewers without these recording features.
 
 ## Build
 
@@ -35,7 +35,7 @@ Build each edition on its native OS. See its README for platform requirements.
 
 ## Hardware and privacy
 
-Requires a UVC capture device recognised by the OS. Resolution, frame rate, audio and latency depend on hardware and format. HDCP is not bypassed. Synthetic-device tests do not certify physical devices or every Linux distribution. Video and audio stay local.
+Requires a UVC capture device recognised by the OS. Resolution, frame rate, audio and latency depend on hardware and format. HDCP is not bypassed. Synthetic-device tests do not certify physical devices or every Linux distribution. Video and audio stay local: no accounts, ads, analytics or uploads. The optional Discord Rich Presence (Windows, off by default) shares the capture device or the game you type with the Discord app on your computer. Full details: [Privacy Policy](PRIVACY.md).
 
 ## Licence
 
