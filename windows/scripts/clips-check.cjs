@@ -13,7 +13,7 @@ const {spawnSync}=require('node:child_process');
  await page.locator('footer [data-clip=image]').click();await page.waitForFunction(()=>document.getElementById('capture-message').textContent.includes('.png'));
  const png=(await fs.readdir(folder)).find(f=>f.endsWith('.png'));const image=await fs.readFile(path.join(folder,png));const size=await page.locator('#video').evaluate(v=>[v.videoWidth,v.videoHeight]);assert.equal(image.readUInt32BE(16),size[0]);assert.equal(image.readUInt32BE(20),size[1]);
  await page.locator('footer [data-clip=record]').click();await page.waitForTimeout(3200);await page.locator('footer [data-clip=record]').click();await page.waitForFunction(()=>document.getElementById('capture-message').textContent.includes('.mp4'),null,{timeout:60000});
- await page.locator('#replay-length').selectOption('15');await page.waitForFunction(()=>document.getElementById('replay-state').textContent.includes('activa'));await page.waitForTimeout(18000);
+ await page.locator('#replay-length').selectOption('15');await page.waitForFunction(()=>!document.getElementById('replay-state').hidden);await page.waitForTimeout(18000);
  await page.locator('#fullscreen').click();await page.waitForFunction(()=>document.body.classList.contains('fullscreen'));await page.mouse.move(300,300);await page.locator('.overlay [data-clip=replay]').click();await page.waitForFunction(()=>document.getElementById('capture-message').textContent.includes('.mp4'),null,{timeout:60000});
  await page.screenshot({path:'test-results/clips-fullscreen.png'});
  await page.keyboard.press('Escape');await page.locator('#replay-length').selectOption('0');

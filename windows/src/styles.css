@@ -95,3 +95,6 @@ body.mini .empty{gap:10px}body.mini .empty svg{width:40px;height:30px}body.mini 
 /* Anchored to the top so it only grows downwards: chips or game fields appearing never move the controls under the pointer. */
 #presence-dialog[open]{margin-block:min(12vh,90px) auto}@media(max-height:500px){#presence-dialog[open]{margin-block:12px auto}}
 @media(max-height:500px){#presence-dialog[open]{margin-block:8px auto;max-height:calc(100vh - 16px)}#presence-dialog label:not(.gpu-option){margin:6px 0 3px}#presence-dialog select,#presence-title{height:28px}.presence-preview img{width:34px;height:34px;padding:4px}}
+/* Replay indicator: small icon, fullscreen only */
+#replay-state{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0!important;border-radius:50%!important;color:var(--pink)!important;position:relative}#replay-state .button-icon{width:15px;height:15px}#replay-state::after{content:'';position:absolute;top:6px;right:6px;width:5px;height:5px;border-radius:50%;background:#ff8fb0;animation:replay-pulse 2s ease-in-out infinite}@keyframes replay-pulse{50%{opacity:.25}}
+body:not(.fullscreen) #replay-state{display:none!important}
