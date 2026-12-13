@@ -12,6 +12,9 @@ const path = require('node:path');
     page.on('pageerror', e => errors.push(e.message));
     await page.waitForFunction(() => document.querySelector('#camera').value);
     await page.locator('#startup').waitFor({ state: 'detached' });
+    const timing = await page.evaluate(() => ({ start: performance.getEntriesByName('jonis-intro-start')[0]?.startTime, devices: performance.getEntriesByName('jonis-devices')[0]?.startTime, load: performance.getEntriesByType('navigation')[0].loadEventEnd }));
+    assert.ok(timing.start >= timing.load && timing.start >= timing.devices, 'intro starts after full load: ' + JSON.stringify(timing));
+    assert.equal(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isVisible()), true);
     assert.deepEqual(await page.evaluate(() => ['header', 'main', 'footer'].map(s => document.querySelector(s).inert)), [false, false, false]);
     await page.screenshot({ path: 'test-results/home.png' });
     for (const [width, height] of [[680, 440], [900, 600], [1440, 900]]) {

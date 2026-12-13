@@ -175,4 +175,4 @@ $('close-settings').onclick = () => settings(false);
 $('close-help').onclick = () => $('help-dialog').close();
 navigator.mediaDevices.addEventListener('devicechange', refresh);
 window.addEventListener('beforeunload', () => { stream?.getTracks().forEach(t => t.stop()); stopAudio(); });
-refresh();
+window.JonisReady = refresh().finally(() => performance.mark('jonis-devices')); // the startup intro waits for this first device scan

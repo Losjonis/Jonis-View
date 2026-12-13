@@ -1,5 +1,6 @@
 // Brand intro: Jonis Apps, then Jonis View, whose logo flies into its place in the toolbar while the
-// interface fades in underneath. Device discovery runs in parallel; the intro never waits on hardware.
+// interface fades in underneath. It only starts once the app has fully loaded (scripts, images, fonts
+// and the first device scan), so it never stutters or plays over a half-built window.
 (() => {
   const overlay = document.getElementById('startup');
   const scenes = [...overlay.querySelectorAll('.startup-scene')];
@@ -28,8 +29,19 @@
     await flight.finished;
     target.style.visibility = '';
   }
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const frame = () => new Promise(resolve => requestAnimationFrame(() => resolve()));
+  async function loaded() {
+    if (document.readyState !== 'complete') await new Promise(resolve => addEventListener('load', resolve, { once: true }));
+    const images = [...overlay.querySelectorAll('img'), document.querySelector('.brand img')];
+    await Promise.all([document.fonts?.ready, ...images.map(img => img.decode().catch(() => {}))]);
+    await Promise.race([window.JonisReady?.catch(() => {}), wait(4000)]); // a stuck driver gets 4 s at most
+    await frame(); await frame(); // the first full frame is on screen before anything moves
+  }
   async function play() {
     try {
+      await loaded();
+      performance.mark('jonis-intro-start');
       show('startup-brand'); await delay(1050);
       show('startup-product'); await delay(1100);
       if (!reduced) await fly();

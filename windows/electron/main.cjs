@@ -10,7 +10,8 @@ function keepAwake(active) {
 app.whenReady().then(() => {
   session.defaultSession.setPermissionCheckHandler((wc, permission) => wc === win?.webContents && wc.getURL() === page && ['media', 'speaker-selection'].includes(permission));
   session.defaultSession.setPermissionRequestHandler((wc, permission, callback) => callback(wc === win?.webContents && wc.getURL() === page && ['media', 'speaker-selection'].includes(permission)));
-  win = new BrowserWindow({ width: 1180, height: 760, minWidth: 680, minHeight: 440, backgroundColor: '#1c191d', title: 'Jonis View', autoHideMenuBar: true, webPreferences: { additionalArguments: ['--jonis-locale='+((!app.isPackaged && process.env.JONIS_TEST_LOCALE) || app.getPreferredSystemLanguages()[0] || app.getLocale())], preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false } });
+  win = new BrowserWindow({ width: 1180, height: 760, minWidth: 680, minHeight: 440, backgroundColor: '#1c191d', title: 'Jonis View', show: false, autoHideMenuBar: true, webPreferences: { additionalArguments: ['--jonis-locale='+((!app.isPackaged && process.env.JONIS_TEST_LOCALE) || app.getPreferredSystemLanguages()[0] || app.getLocale())], preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false } });
+  win.once('ready-to-show', () => win.show()); // no empty or half-drawn window
   win.setMenu(null);
   win.setIcon(path.join(__dirname, '../src/icon.ico'));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
