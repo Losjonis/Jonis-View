@@ -15,14 +15,24 @@ const fs = require('node:fs/promises'), os = require('node:os'), path = require(
     await page.locator('#replay-length').selectOption('30'); // chosen before connecting
     await page.locator('#connect').click();
     await active(page);
-    // Indicator: an icon with no text, hidden in the window, visible in fullscreen.
-    assert.equal(await page.locator('#replay-state').textContent(), '');
-    assert.equal(await page.locator('#replay-state').getAttribute('aria-label'), 'Repetición activa');
-    assert.equal(await page.locator('#replay-state').isVisible(), false, 'no indicator in the window');
+    // Indicator: icon + text in the window, only the icon in fullscreen and in the mini window.
+    const box = () => page.locator('#replay-state').evaluate(e => { const r = e.getBoundingClientRect(), s = e.querySelector('span').getBoundingClientRect(); return { w: r.width, text: s.width > 5, label: e.textContent }; });
     await page.keyboard.press('Escape'); await page.locator('#close-settings').click();
+    let b = await box();
+    assert.ok(b.text && b.label === 'Repetición activa' && b.w > 80, 'text in the window: ' + JSON.stringify(b));
+    await page.screenshot({ path: 'test-results/replay-window.png' });
+    await page.locator('#fit').click(); await page.locator('#mini').click();
+    await page.waitForFunction(() => document.body.classList.contains('mini'));
+    await page.waitForTimeout(400);
+    b = await box();
+    assert.ok(!b.text && b.w <= 31, 'icon only in mini: ' + JSON.stringify(b));
+    await page.screenshot({ path: 'test-results/replay-mini.png' });
+    await page.locator('#mini-exit').click({ force: true });
+    await page.waitForFunction(() => !document.body.classList.contains('mini'));
     await page.locator('#fullscreen').click();
     await page.waitForFunction(() => document.body.classList.contains('fullscreen'));
-    assert.equal(await page.locator('#replay-state').isVisible(), true, 'icon in fullscreen');
+    b = await box();
+    assert.ok(!b.text && b.w <= 31, 'icon only in fullscreen: ' + JSON.stringify(b));
     await page.screenshot({ path: 'test-results/replay-icon.png' });
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.body.classList.contains('fullscreen'));

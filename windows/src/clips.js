@@ -33,9 +33,10 @@ window.Clips = (() => {
     if(!replay && !working && !closing && !held && ready() && !$('connect').disabled && Number($('replay-length').value) && Date.now()>=retryAt) action(startReplay);
     $('record-time').hidden=!manual;
     if(manual) { const secs=Math.floor((Date.now()-elapsed)/1000); $('record-time').textContent=`● ${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}`; }
-    // Replay indicator: a small icon, shown only in fullscreen (CSS); the label stays for screen readers.
+    // Replay indicator: icon + "Repetición activa" in the window; just the icon in fullscreen and the mini
+    // window (CSS hides the text visually there, screen readers still read it).
     const state=$('replay-state'); state.hidden=!replay;
-    if(!state.dataset.icon){window.ButtonIcons.set(state,'replay');state.setAttribute('role','img');state.setAttribute('aria-label',t("Repetición activa"));state.title=t("Repetición activa");}
+    if(!state.dataset.icon){window.ButtonIcons.set(state,'replay',"Repetición activa");state.title=t("Repetición activa");}
   }
   async function create(mode) {
     if(!ready()) throw Error(t("Conecta primero la capturadora."));
