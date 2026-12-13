@@ -83,3 +83,43 @@ Captura cerrada|Recording closed|Capture fermée|Aufnahme geschlossen|Inspelning
 Fragmento demasiado grande|Chunk too large|Fragment trop volumineux|Datenblock zu groß|Datablocket är för stort|Слишком большой фрагмент
 Material temporal conservado en:|Temporary footage retained at:|Fichiers temporaires conservés dans :|Temporäres Material gespeichert unter:|Tillfälligt material sparat i:|Временные файлы сохранены в:
 Codificador:|Encoder:|Encodeur :|Encoder:|Kodare:|Кодировщик:
+Baja latencia|Low latency|Faible latence|Niedrige Latenz|Låg latens|Низкая задержка
+Reduce el retardo de imagen y sonido. En movimientos rápidos puede verse un corte horizontal.|Reduces picture and sound delay. Fast motion may show a horizontal tear.|Réduit le retard de l’image et du son. Les mouvements rapides peuvent afficher une coupure horizontale.|Verringert die Bild- und Tonverzögerung. Bei schnellen Bewegungen kann ein horizontaler Riss sichtbar sein.|Minskar fördröjningen av bild och ljud. Snabba rörelser kan visa en horisontell reva.|Уменьшает задержку изображения и звука. При быстром движении возможен горизонтальный разрыв кадра.
+Retraso del audio|Audio delay|Retard audio|Audioverzögerung|Ljudfördröjning|Задержка звука
+Retrasa el sonido si se adelanta a la imagen|Delay the sound if it plays ahead of the picture|Retarder le son s’il est en avance sur l’image|Ton verzögern, wenn er dem Bild vorauseilt|Fördröj ljudet om det ligger före bilden|Задержать звук, если он опережает изображение
+Retardo de la app: imagen {video} ms|App delay: picture {video} ms|Retard de l’app : image {video} ms|App-Verzögerung: Bild {video} ms|Appens fördröjning: bild {video} ms|Задержка приложения: изображение {video} мс
+Retardo de la app: imagen {video} ms · audio {audio} ms|App delay: picture {video} ms · audio {audio} ms|Retard de l’app : image {video} ms · audio {audio} ms|App-Verzögerung: Bild {video} ms · Audio {audio} ms|Appens fördröjning: bild {video} ms · ljud {audio} ms|Задержка приложения: изображение {video} мс · звук {audio} мс
+No se pudo aplicar la baja latencia.|Could not apply low latency.|Impossible d’appliquer la faible latence.|Niedrige Latenz konnte nicht angewendet werden.|Det gick inte att använda låg latens.|Не удалось включить низкую задержку.
+Iniciando Jonis View|Starting Jonis View|Démarrage de Jonis View|Jonis View wird gestartet|Startar Jonis View|Запуск Jonis View
+Presencia en Discord|Discord presence|Présence Discord|Discord-Präsenz|Discord-närvaro|Статус в Discord
+Mostrar en Discord|Show on Discord|Afficher sur Discord|In Discord anzeigen|Visa i Discord|Показывать в Discord
+Desactivada|Off|Désactivée|Aus|Av|Выключено
+Tipo de presencia|Presence type|Type de présence|Präsenztyp|Typ av närvaro|Тип статуса
+Juego|Game|Jeu|Spiel|Spel|Игра
+Consola|Console|Console|Konsole|Konsol|Консоль
+Cerrar|Close|Fermer|Schließen|Stäng|Закрыть
+Nombre del juego|Game name|Nom du jeu|Spielname|Spelets namn|Название игры
+PC y portátiles|PC and handhelds|PC et consoles portables|PC und Handhelds|PC och handhållna|ПК и портативные
+Retro y otras|Retro and others|Rétro et autres|Retro und andere|Retro och andra|Ретро и другие
+Ordenador|PC|PC|PC|PC|ПК
+Otra consola|Other console|Autre console|Andere Konsole|Annan konsol|Другая консоль
+Sin capturadora|No capture device|Aucune carte de capture|Kein Capture-Gerät|Ingen inspelningsenhet|Нет устройства захвата
+en {console}|on {console}|sur {console}|auf {console}|på {console}|на {console}
+Jugando {game}|Playing {game}|Joue à {game}|Spielt {game}|Spelar {game}|Играет в {game}
+Conectando con Discord…|Connecting to Discord…|Connexion à Discord…|Verbindung mit Discord…|Ansluter till Discord…|Подключение к Discord…
+Abre Discord para mostrar la presencia|Open Discord to show your presence|Ouvrez Discord pour afficher la présence|Discord öffnen, um die Präsenz anzuzeigen|Öppna Discord för att visa närvaron|Откройте Discord, чтобы показать статус
+Conectado a Discord|Connected to Discord|Connecté à Discord|Mit Discord verbunden|Ansluten till Discord|Подключено к Discord
+Presencia no disponible en esta versión|Presence is not available in this version|Présence indisponible dans cette version|Präsenz in dieser Version nicht verfügbar|Närvaro är inte tillgänglig i den här versionen|Статус недоступен в этой версии
+Discord no aceptó la presencia|Discord did not accept the presence|Discord n’a pas accepté la présence|Discord hat die Präsenz nicht angenommen|Discord accepterade inte närvaron|Discord не принял статус
+Refrescar|Refresh|Actualiser|Aktualisieren|Uppdatera|Обновить
+Volver a enviar la presencia a Discord|Send the presence to Discord again|Renvoyer la présence à Discord|Präsenz erneut an Discord senden|Skicka närvaron till Discord igen|Отправить статус в Discord заново
+Opciones de imagen|Picture options|Options d’image|Bildoptionen|Bildalternativ|Параметры изображения
+Forzar 4:3|Force 4:3|Forcer le 4:3|4:3 erzwingen|Tvinga 4:3|Принудительно 4:3
+Escalado nítido|Sharp scaling|Mise à l’échelle nette|Scharfe Skalierung|Skarp skalning|Чёткое масштабирование
+Píxeles nítidos, sin suavizado. Ideal para consolas retro|Sharp pixels, no smoothing. Ideal for retro consoles|Pixels nets, sans lissage. Idéal pour les consoles rétro|Scharfe Pixel ohne Glättung. Ideal für Retro-Konsolen|Skarpa pixlar utan utjämning. Perfekt för retrokonsoler|Чёткие пиксели без сглаживания. Идеально для ретро-консолей
+Siempre encima|Always on top|Toujours au premier plan|Immer im Vordergrund|Alltid överst|Поверх всех окон
+Ventana mini|Mini window|Mini-fenêtre|Mini-Fenster|Minifönster|Мини-окно
+Salir de la ventana mini|Leave mini window|Quitter la mini-fenêtre|Mini-Fenster verlassen|Lämna minifönstret|Выйти из мини-окна
+Juegos recientes|Recent games|Jeux récents|Zuletzt gespielt|Senaste spel|Недавние игры
+Quitar {game}|Remove {game}|Retirer {game}|{game} entfernen|Ta bort {game}|Удалить {game}
+Sin señal: Discord muestra Jonis View hasta que conectes|No signal: Discord shows Jonis View until you connect|Aucun signal : Discord affiche Jonis View jusqu’à la connexion|Kein Signal: Discord zeigt Jonis View, bis du verbindest|Ingen signal: Discord visar Jonis View tills du ansluter|Нет сигнала: Discord показывает Jonis View, пока вы не подключитесь

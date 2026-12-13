@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, session, powerSaveBlocker } = require('electron');
+const { app, BrowserWindow, ipcMain, session, powerSaveBlocker, screen } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const page = pathToFileURL(path.join(__dirname, '../src/index.html')).href;
@@ -20,6 +20,46 @@ app.whenReady().then(() => {
   win.on('closed', () => keepAwake(false));
   ipcMain.handle('fullscreen', (event, value) => { if (event.sender !== win.webContents) return; win.setFullScreen(Boolean(value)); return win.isFullScreen(); });
   ipcMain.handle('awake', (event, value) => { if (event.sender === win.webContents) keepAwake(Boolean(value)); });
+  // Always on top and the compact mini window (bottom-right corner, 16:9, always on top).
+  let pinned = false, restore = null;
+  const MIN = [680, 440];
+  ipcMain.handle('window:pin', (event, value) => { if (event.sender !== win.webContents) return pinned; pinned = Boolean(value); if (!restore) win.setAlwaysOnTop(pinned, 'floating'); return pinned; });
+  ipcMain.handle('window:mini', (event, value) => {
+    if (event.sender !== win.webContents) return Boolean(restore);
+    if (value && !restore) {
+      if (win.isFullScreen()) win.setFullScreen(false);
+      if (win.isMaximized()) win.unmaximize();
+      restore = win.getBounds();
+      const { workArea } = screen.getDisplayMatching(restore);
+      win.setMinimumSize(320, 180);
+      win.setContentSize(480, 270);
+      const [width, height] = win.getSize(), [inner, innerHeight] = win.getContentSize();
+      win.setAspectRatio(16 / 9, { width: width - inner, height: height - innerHeight }); // 16:9 picture, title bar excluded
+      win.setContentSize(480, 270);
+      win.setPosition(workArea.x + workArea.width - width - 24, workArea.y + workArea.height - height - 24);
+      win.setAlwaysOnTop(true, 'floating');
+    } else if (!value && restore) {
+      win.setAspectRatio(0);
+      win.setMinimumSize(...MIN);
+      win.setBounds(restore); restore = null;
+      win.setAlwaysOnTop(pinned, 'floating');
+    }
+    return Boolean(restore);
+  });
+  const testing = !app.isPackaged;
+  const presence = require('./discord.cjs').createPresence({
+    ...(testing && process.env.JONIS_DISCORD_CLIENT_ID ? { clientId: process.env.JONIS_DISCORD_CLIENT_ID } : {}),
+    pipeBase: testing ? process.env.JONIS_DISCORD_PIPE : undefined,
+    onStatus: status => { if (!win.isDestroyed()) win.webContents.send('presence:status', status); }
+  });
+  ipcMain.handle('presence', (event, input) => {
+    if (event.sender !== win.webContents || typeof input !== 'object' || !input) return presence.status;
+    const text = value => typeof value === 'string' ? value : '';
+    presence.update({ enabled: input.enabled === true, mode: input.mode === 'game' ? 'game' : 'app', details: text(input.details), state: text(input.state), since: Number(input.since) || 0 });
+    return presence.status;
+  });
+  ipcMain.handle('presence:refresh', event => { if (event.sender === win.webContents) presence.refresh(); return presence.status; });
+  win.on('closed', () => presence.destroy());
   const capture = require('./capture-service.cjs')(() => win);
   capture.attach(win);
   win.loadURL(page);

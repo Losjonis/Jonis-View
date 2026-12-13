@@ -17,6 +17,9 @@ window.Clips = (() => {
   gpuStatus();
   window.desktop.onExportStatus(name=>message(t('Guardando clip…')+' · '+t(name)));
   function message(text) { clearTimeout(messageTimer); $('capture-message').textContent=text; $('capture-message').hidden=!text; if(text.startsWith(t("Guardado:"))) messageTimer=setTimeout(()=>message(''),6000); }
+  let held=0, retryAt=0;
+  try { const length=localStorage.getItem('jonis-replay'); if(['15','30','60'].includes(length)) $('replay-length').value=length; } catch {}
+  async function startReplay() { try { replay=await create('replay'); } catch(error) { retryAt=Date.now()+10000; throw error; } }
   function trackExport(promise) { exports.add(promise); promise.finally(()=>exports.delete(promise)).catch(()=>{}); return promise; }
   function ready() { return video.srcObject?.active && video.videoWidth > 0; }
   function update() {
@@ -25,7 +28,9 @@ window.Clips = (() => {
       button.disabled=working || closing || (action==='replay' ? !replay : !ready());
       if(action==='record') { button.classList.toggle('recording',Boolean(manual)); button.setAttribute('aria-label',manual?t("Detener clip"):t("Grabar clip")); button.title=manual?t("Detener clip · R"):t("Grabar clip · R"); window.ButtonIcons.set(button,manual?'stop':'record'); }
     }
-    $('replay-length').disabled=working || closing || !ready();
+    $('replay-length').disabled=working || closing;
+    // The chosen replay length is a preference: it restarts by itself whenever there is a signal.
+    if(!replay && !working && !closing && !held && ready() && !$('connect').disabled && Number($('replay-length').value) && Date.now()>=retryAt) action(startReplay);
     $('record-time').hidden=!manual;
     if(manual) { const secs=Math.floor((Date.now()-elapsed)/1000); $('record-time').textContent=`● ${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}`; }
     $('replay-state').textContent=replay?t("Repetición activa"):'';
@@ -67,18 +72,23 @@ window.Clips = (() => {
     await new Promise(resolve=>setTimeout(resolve,0));
     replay=await create('replay');update();await promise;
   }
-  async function stopAll() {
-    while(working) await new Promise(resolve=>setTimeout(resolve,50));
-    const a=manual,b=replay;manual=replay=null;$('replay-length').value='0';update();
-    await Promise.allSettled([a?exportClip(a):null,b?b.end(false):null]);
+  // hold=true keeps the replay from restarting until resume(), e.g. while the audio input changes.
+  async function stopAll(hold=false) {
+    held++;
+    try {
+      while(working) await new Promise(resolve=>setTimeout(resolve,50));
+      const a=manual,b=replay;manual=replay=null;update();
+      await Promise.allSettled([a?exportClip(a):null,b?b.end(false):null]);
+    } finally { if(!hold) held--; }
   }
+  function resume() { held=Math.max(0,held-1); }
   async function action(fn) { if(working || closing)return;working=true;update();try{await fn();}catch(error){message(error.message);}finally{working=false;update();} }
   for(const button of document.querySelectorAll('[data-clip]'))button.onclick=()=>action({image:snapshot,record,replay:saveReplay}[button.dataset.clip]);
-  $('replay-length').onchange=()=>action(async()=>{if(replay){const old=replay;replay=null;await old.end(false);}if(Number($('replay-length').value))replay=await create('replay');update();});
+  $('replay-length').onchange=()=>action(async()=>{try{localStorage.setItem('jonis-replay',$('replay-length').value);}catch{}retryAt=0;if(replay){const old=replay;replay=null;await old.end(false);}if(Number($('replay-length').value)&&ready())await startReplay();update();});
   $('capture-folder').onclick=()=>action(async()=>{ $('capture-folder').title=await api('choose'); });
   $('open-captures').onclick=()=>action(()=>api('open'));
-  document.addEventListener('keydown',event=>{if(event.repeat||event.ctrlKey||event.altKey||event.metaKey||event.target.matches('input,select,textarea')||$('help-dialog').open)return;const fn={p:snapshot,r:record,b:saveReplay}[(event.code?.startsWith('Key') ? event.code.slice(3).toLowerCase() : event.key.toLowerCase())];if(fn){event.preventDefault();action(fn);}});
+  document.addEventListener('keydown',event=>{if(event.repeat||event.ctrlKey||event.altKey||event.metaKey||event.target.matches('input,select,textarea')||document.querySelector('dialog[open]'))return;const fn={p:snapshot,r:record,b:saveReplay}[(event.code?.startsWith('Key') ? event.code.slice(3).toLowerCase() : event.key.toLowerCase())];if(fn){event.preventDefault();action(fn);}});
   window.desktop.onCaptureClose(async()=>{if(closing)return;closing=true;while(working)await new Promise(r=>setTimeout(r,100));await stopAll();await Promise.allSettled([...exports]);await api('closed');});
   setInterval(update,250);api('folder').then(folder=>$('capture-folder').title=folder).catch(error=>message(error.message));update();
-  return {stopAll};
+  return {stopAll,resume};
 })();

@@ -7,12 +7,19 @@ try { saved = JSON.parse(localStorage.getItem('jonis-settings') || '{}'); } catc
 $('profile').value = saved.profile || 'auto';
 if (!$('profile').value) $('profile').value = 'auto';
 $('volume').value = saved.volume ?? 75;
-audio.volume = Number($('volume').value) / 100;
+Playback.setVolume(Number($('volume').value) / 100);
+$('low-latency').checked = Boolean(saved.lowLatency);
+$('audio-delay').value = saved.audioDelay ?? 0;
+$('audio-delay-label').value = `${$('audio-delay').value} ms`;
+$('audio-delay-row').hidden = !$('low-latency').checked;
+Playback.setDelay(Number($('audio-delay').value));
+Playback.setLowLatency($('low-latency').checked);
+let format = '';
 $('volume-label').value = `${$('volume').value}%`;
 $('fullscreen-volume').value = $('volume').value;
 $('fullscreen-volume-label').value = $('volume-label').value;
 function save() {
-  saved = { camera: camera.value, input: input.value, output: output.value, profile: $('profile').value, volume: $('volume').value };
+  saved = { camera: camera.value, input: input.value, output: output.value, profile: $('profile').value, volume: $('volume').value, lowLatency: $('low-latency').checked, audioDelay: $('audio-delay').value };
   localStorage.setItem('jonis-settings', JSON.stringify(saved));
 }
 function notice(message = '') { $('notice').textContent = message; $('notice').hidden = !message; }
@@ -32,12 +39,12 @@ async function refresh() {
     $('connect').disabled = busy || !camera.value;
   } catch (error) { notice(Capture.errorMessage(error)); }
 }
-function stopAudio() { audio.srcObject = null; audioStream?.getTracks().forEach(t => t.stop()); audioStream = null; }
+function stopAudio() { Playback.detachAudio(); audio.srcObject = null; audioStream?.getTracks().forEach(t => t.stop()); audioStream = null; }
 async function stop(clearNotice = true) {
   await window.Clips?.stopAll();
   generation++;
   stream?.getTracks().forEach(t => t.stop()); stream = null;
-  stopAudio(); video.srcObject = null;
+  stopAudio(); Playback.videoStopped(); video.srcObject = null; format = '';
   $('empty').hidden = false;
   $('status').textContent = t("Desconectado");
   $('status-dot').classList.remove('live');
@@ -48,9 +55,12 @@ async function stop(clearNotice = true) {
   window.desktop?.awake(false);
   if (clearNotice) notice();
 }
-async function routeAudio() { if (audio.setSinkId) await audio.setSinkId(output.value); }
+async function routeAudio() { await Playback.setSink(output.value); }
 async function startAudio(token) {
-  await window.Clips?.stopAll();
+  await window.Clips?.stopAll(true);
+  try { await openAudio(token); } finally { window.Clips?.resume(); }
+}
+async function openAudio(token) {
   stopAudio();
   if (!input.value) return;
   try {
@@ -61,6 +71,7 @@ async function startAudio(token) {
     audio.srcObject = next;
     await routeAudio();
     await audio.play();
+    await Playback.attachAudio();
   } catch (error) { if (token === generation) { stopAudio(); notice(t('Vídeo activo, pero sin audio.')+' '+Capture.errorMessage(error)); } }
 }
 async function connect() {
@@ -70,15 +81,15 @@ async function connect() {
   busy = true; $('connect').disabled = true; camera.disabled = true; $('profile').disabled = true; input.disabled = true; $('refresh').disabled = true; $('connect').textContent = t("Conectando…"); notice();
   const token = ++generation;
   try {
-    const next = await navigator.mediaDevices.getUserMedia(Capture.constraints(camera.value, $('profile').value));
+    const next = await navigator.mediaDevices.getUserMedia(Capture.constraints(camera.value, $('profile').value, $('low-latency').checked));
     if (token !== generation) { next.getTracks().forEach(t => t.stop()); return; }
-    stream = next; video.srcObject = next; await video.play();
-    const track = next.getVideoTracks()[0], settings = track.getSettings();
+    stream = next; video.srcObject = next; await video.play(); Playback.videoStarted();
+    const track = next.getVideoTracks()[0];
     track.onended = async () => { await stop(false); notice(t("La capturadora se ha desconectado. Reconéctala y pulsa Conectar señal.")); refresh(); };
     track.onmute = () => { $('status').textContent = t("Esperando señal del dispositivo"); };
     track.onunmute = () => { $('status').textContent = t("Señal conectada"); };
     $('empty').hidden = true; $('status').textContent = t("Señal conectada"); $('status-dot').classList.add('live');
-    $('actual').textContent = `${settings.width || '?'} × ${settings.height || '?'} · ${Math.round(settings.frameRate || 0)} FPS`;
+    describe(track);
     $('stream-info').textContent = track.label || t("Capturadora USB");
     $('overlay-name').textContent = track.label || 'Jonis View';
     $('connect').textContent = t("Desconectar"); $('connect').classList.add('connected');
@@ -87,6 +98,18 @@ async function connect() {
   } catch (error) { await stop(false); notice(Capture.errorMessage(error)); }
   finally { busy = false; $('connect').disabled = !camera.value; camera.disabled = false; $('profile').disabled = false; input.disabled = false; $('refresh').disabled = false; }
 }
+function describe(track) {
+  const settings = track.getSettings();
+  format = `${settings.width || '?'} × ${settings.height || '?'} · ${Math.round(settings.frameRate || 0)} FPS`;
+  showLatency();
+}
+function showLatency() {
+  if (!stream) return;
+  const { video: ms, audio: sound } = Playback.latency();
+  $('actual').textContent = ms === null ? format : `${format} · ${ms} ms`;
+  $('actual').title = ms === null ? '' : sound === null ? t('Retardo de la app: imagen {video} ms', { video: ms }) : t('Retardo de la app: imagen {video} ms · audio {audio} ms', { video: ms, audio: sound });
+}
+setInterval(showLatency, 500);
 async function fullscreen(value = !full) {
   if (window.desktop) { await window.desktop.fullscreen(value); }
   else if (value) { await document.documentElement.requestFullscreen(); setFull(true); }
@@ -108,17 +131,18 @@ document.addEventListener('mousemove', activity);
 document.addEventListener('keydown', event => {
   activity();
   if (event.key === 'Escape' && full) { fullscreen(false); return; }
-  if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.target.matches('select,input,textarea') || $('help-dialog').open) return;
+  if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.target.matches('select,input,textarea') || document.querySelector('dialog[open]')) return;
   if ((event.code?.startsWith('Key') ? event.code.slice(3).toLowerCase() : event.key.toLowerCase()) === 'f') fullscreen();
   if ((event.code?.startsWith('Key') ? event.code.slice(3).toLowerCase() : event.key.toLowerCase()) === 'm') toggleMute();
 });
 function toggleMute() {
-  audio.muted = !audio.muted;
+  Playback.setMuted(!Playback.muted);
+  const muted = Playback.muted;
   for (const id of ['mute', 'fullscreen-mute']) {
-    window.ButtonIcons.set($(id),audio.muted ? 'muted' : 'volume');
-    $(id).setAttribute('aria-label', audio.muted ? t("Activar sonido") : t("Silenciar"));
-    $(id).setAttribute('aria-pressed', String(audio.muted));
-    $(id).title = audio.muted ? t("Activar sonido") : t("Silenciar");
+    window.ButtonIcons.set($(id),muted ? 'muted' : 'volume');
+    $(id).setAttribute('aria-label', muted ? t("Activar sonido") : t("Silenciar"));
+    $(id).setAttribute('aria-pressed', String(muted));
+    $(id).title = muted ? t("Activar sonido") : t("Silenciar");
   }
   activity();
 }
@@ -126,15 +150,24 @@ $('mute').onclick = toggleMute;
 $('fullscreen-mute').onclick = toggleMute;
 for (const id of ['volume', 'fullscreen-volume']) $(id).oninput = event => {
   const value = event.target.value;
-  audio.volume = Number(value) / 100;
-  if (Number(value) > 0 && audio.muted) toggleMute();
+  Playback.setVolume(Number(value) / 100);
+  if (Number(value) > 0 && Playback.muted) toggleMute();
   for (const control of ['volume', 'fullscreen-volume']) { $(control).value = value; $(`${control}-label`).value = `${value}%`; }
   save(); activity();
 };
-$('fit').onclick = () => { const fill = video.classList.toggle('fill'); $('fit').textContent = fill ? t("Rellenar") : t("Ajustar"); };
 for (const select of [camera, $('profile')]) select.onchange = async () => { const active = Boolean(stream); await stop(); save(); if (active) connect(); };
 input.onchange = async () => { save(); if (stream) { const token = ++generation; notice(); await startAudio(token); } };
 output.onchange = async () => { save(); try { await routeAudio(); } catch { notice(t("No se pudo cambiar la salida de audio. Selecciona una salida disponible.")); } };
+$('low-latency').onchange = async () => {
+  const on = $('low-latency').checked;
+  $('audio-delay-row').hidden = !on; save();
+  try {
+    await Playback.setLowLatency(on);
+    const track = stream?.getVideoTracks()[0];
+    if (track && $('profile').value === 'auto') { await track.applyConstraints(Capture.constraints(camera.value, 'auto', on).video); describe(track); }
+  } catch (error) { notice(t("No se pudo aplicar la baja latencia.") + ' ' + (error.message || '')); }
+};
+$('audio-delay').oninput = () => { Playback.setDelay(Number($('audio-delay').value)); $('audio-delay-label').value = `${$('audio-delay').value} ms`; save(); };
 $('help').onclick = () => $('help-dialog').showModal();
 function settings(open) { const panel=$('settings-panel'); if(!open && panel.contains(document.activeElement)) $('settings').focus(); panel.inert=!open; panel.hidden = !open; $('settings').setAttribute('aria-expanded', String(open)); }
 $('settings').onclick = () => settings($('settings-panel').hidden);

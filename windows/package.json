@@ -14,7 +14,12 @@
     "smoke": "node scripts/smoke.cjs",
     "test:clips": "node scripts/clips-check.cjs",
     "build:i18n": "node scripts/build-i18n.cjs",
-    "test:languages": "node scripts/localization-check.cjs"
+    "test:languages": "node scripts/localization-check.cjs",
+    "test:latency": "node scripts/latency-check.cjs",
+    "test:discord": "node scripts/discord-check.cjs",
+    "discord:asset": "node scripts/discord-asset.cjs",
+    "test:replay": "node scripts/replay-persist-check.cjs",
+    "test:view": "node scripts/view-check.cjs"
   },
   "build": {
     "appId": "com.jonis.videocapture",

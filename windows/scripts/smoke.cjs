@@ -11,6 +11,8 @@ const path = require('node:path');
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.waitForFunction(() => document.querySelector('#camera').value);
+    await page.locator('#startup').waitFor({ state: 'detached' });
+    assert.deepEqual(await page.evaluate(() => ['header', 'main', 'footer'].map(s => document.querySelector(s).inert)), [false, false, false]);
     await page.screenshot({ path: 'test-results/home.png' });
     for (const [width, height] of [[680, 440], [900, 600], [1440, 900]]) {
       await app.evaluate(({ BrowserWindow }, size) => BrowserWindow.getAllWindows()[0].setSize(...size), [width, height]);

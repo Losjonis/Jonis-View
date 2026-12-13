@@ -13,3 +13,7 @@ test('hardware and privacy failures have actionable Spanish messages', () => {
   assert.match(errorMessage({ name: 'NotAllowedError' }), /Privacidad/);
   assert.match(errorMessage({ name: 'UnknownError' }), /vuelve a intentarlo/);
 });
+test('low latency prefers 60 fps in Automatic without overriding chosen profiles', () => {
+  assert.deepEqual(constraints('usb-id', 'auto', true).video, { deviceId: { exact: 'usb-id' }, frameRate: { ideal: 60 } });
+  assert.deepEqual(constraints('usb-id', '1080p30', true).video.frameRate, { ideal: 30 });
+});
