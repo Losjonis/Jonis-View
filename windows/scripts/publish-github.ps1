@@ -16,7 +16,7 @@ git checkout -- linux/README.md macos/README.md windows/README.md   # keep the E
 git add -A 2>$null
 git diff --cached --quiet
 if (-not $LASTEXITCODE) { 'Nothing to publish'; exit 0 }
-git commit -q -m $Message -m 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'
+git commit -q -m $Message
 if ($LASTEXITCODE) { throw 'commit failed' }
 git push -q origin main
 if ($LASTEXITCODE) { throw 'push failed' }
