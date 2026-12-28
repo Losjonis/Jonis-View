@@ -56,7 +56,6 @@ const dictionaries={
     "Vista de capturadora": "Vista de capturadora",
     "La entrada de audio se ha desconectado. Selecciona otra entrada o vuelve a conectar.": "La entrada de audio se ha desconectado. Selecciona otra entrada o vuelve a conectar.",
     "Conecta una capturadora USB y actualiza los dispositivos.": "Conecta una capturadora USB y actualiza los dispositivos.",
-    "La capturadora se ha desconectado. Reconéctala y pulsa Conectar señal.": "La capturadora se ha desconectado. Reconéctala y pulsa Conectar señal.",
     "Esperando señal del dispositivo": "Esperando señal del dispositivo",
     "Señal conectada": "Señal conectada",
     "Capturadora USB": "Capturadora USB",
@@ -125,7 +124,12 @@ const dictionaries={
     "Salir de la ventana mini": "Salir de la ventana mini",
     "Juegos recientes": "Juegos recientes",
     "Quitar {game}": "Quitar {game}",
-    "Sin señal: Discord muestra Jonis View hasta que conectes": "Sin señal: Discord muestra Jonis View hasta que conectes"
+    "Sin señal: Discord muestra Jonis View hasta que conectes": "Sin señal: Discord muestra Jonis View hasta que conectes",
+    "Reconectando…": "Reconectando…",
+    "Cancelar": "Cancelar",
+    "La capturadora no envía imagen. Comprueba que la consola está encendida y el cable HDMI.": "La capturadora no envía imagen. Comprueba que la consola está encendida y el cable HDMI.",
+    "La capturadora ha dejado de enviar imagen. Reconectando…": "La capturadora ha dejado de enviar imagen. Reconectando…",
+    "La capturadora se ha desconectado. Se conectará sola cuando vuelva.": "La capturadora se ha desconectado. Se conectará sola cuando vuelva."
   },
   "en": {
     "Capturadora": "Capture device",
@@ -183,7 +187,6 @@ const dictionaries={
     "Vista de capturadora": "Capture preview",
     "La entrada de audio se ha desconectado. Selecciona otra entrada o vuelve a conectar.": "Audio input disconnected. Select another input or reconnect.",
     "Conecta una capturadora USB y actualiza los dispositivos.": "Connect a USB capture device and refresh the device list.",
-    "La capturadora se ha desconectado. Reconéctala y pulsa Conectar señal.": "Capture device disconnected. Reconnect it and click Connect.",
     "Esperando señal del dispositivo": "Waiting for signal",
     "Señal conectada": "Signal connected",
     "Capturadora USB": "USB capture device",
@@ -252,7 +255,12 @@ const dictionaries={
     "Salir de la ventana mini": "Leave mini window",
     "Juegos recientes": "Recent games",
     "Quitar {game}": "Remove {game}",
-    "Sin señal: Discord muestra Jonis View hasta que conectes": "No signal: Discord shows Jonis View until you connect"
+    "Sin señal: Discord muestra Jonis View hasta que conectes": "No signal: Discord shows Jonis View until you connect",
+    "Reconectando…": "Reconnecting…",
+    "Cancelar": "Cancel",
+    "La capturadora no envía imagen. Comprueba que la consola está encendida y el cable HDMI.": "The capture card is not sending a picture. Check that the console is on and the HDMI cable.",
+    "La capturadora ha dejado de enviar imagen. Reconectando…": "The capture card stopped sending a picture. Reconnecting…",
+    "La capturadora se ha desconectado. Se conectará sola cuando vuelva.": "The capture card was disconnected. It will reconnect by itself when it is back."
   },
   "fr": {
     "Capturadora": "Carte de capture",
@@ -310,7 +318,6 @@ const dictionaries={
     "Vista de capturadora": "Aperçu de la capture",
     "La entrada de audio se ha desconectado. Selecciona otra entrada o vuelve a conectar.": "L’entrée audio a été déconnectée. Choisissez une autre entrée ou reconnectez-la.",
     "Conecta una capturadora USB y actualiza los dispositivos.": "Connectez une carte de capture USB et actualisez les appareils.",
-    "La capturadora se ha desconectado. Reconéctala y pulsa Conectar señal.": "La carte de capture a été déconnectée. Reconnectez-la et cliquez sur Connecter.",
     "Esperando señal del dispositivo": "En attente du signal",
     "Señal conectada": "Signal connecté",
     "Capturadora USB": "Carte de capture USB",
@@ -379,7 +386,12 @@ const dictionaries={
     "Salir de la ventana mini": "Quitter la mini-fenêtre",
     "Juegos recientes": "Jeux récents",
     "Quitar {game}": "Retirer {game}",
-    "Sin señal: Discord muestra Jonis View hasta que conectes": "Aucun signal : Discord affiche Jonis View jusqu’à la connexion"
+    "Sin señal: Discord muestra Jonis View hasta que conectes": "Aucun signal : Discord affiche Jonis View jusqu’à la connexion",
+    "Reconectando…": "Reconnexion…",
+    "Cancelar": "Annuler",
+    "La capturadora no envía imagen. Comprueba que la consola está encendida y el cable HDMI.": "La carte de capture n'envoie pas d'image. Vérifiez que la console est allumée et le câble HDMI.",
+    "La capturadora ha dejado de enviar imagen. Reconectando…": "La carte de capture n'envoie plus d'image. Reconnexion…",
+    "La capturadora se ha desconectado. Se conectará sola cuando vuelva.": "La carte de capture a été déconnectée. Elle se reconnectera toute seule à son retour."
   },
   "de": {
     "Capturadora": "Capture-Gerät",
@@ -437,7 +449,6 @@ const dictionaries={
     "Vista de capturadora": "Aufnahmevorschau",
     "La entrada de audio se ha desconectado. Selecciona otra entrada o vuelve a conectar.": "Audioeingang getrennt. Anderen Eingang wählen oder erneut verbinden.",
     "Conecta una capturadora USB y actualiza los dispositivos.": "USB-Capture-Gerät anschließen und Geräteliste aktualisieren.",
-    "La capturadora se ha desconectado. Reconéctala y pulsa Conectar señal.": "Capture-Gerät getrennt. Erneut anschließen und auf Verbinden klicken.",
     "Esperando señal del dispositivo": "Warte auf Signal",
     "Señal conectada": "Signal verbunden",
     "Capturadora USB": "USB-Capture-Gerät",
@@ -506,7 +517,12 @@ const dictionaries={
     "Salir de la ventana mini": "Mini-Fenster verlassen",
     "Juegos recientes": "Zuletzt gespielt",
     "Quitar {game}": "{game} entfernen",
-    "Sin señal: Discord muestra Jonis View hasta que conectes": "Kein Signal: Discord zeigt Jonis View, bis du verbindest"
+    "Sin señal: Discord muestra Jonis View hasta que conectes": "Kein Signal: Discord zeigt Jonis View, bis du verbindest",
+    "Reconectando…": "Verbindung wird wiederhergestellt…",
+    "Cancelar": "Abbrechen",
+    "La capturadora no envía imagen. Comprueba que la consola está encendida y el cable HDMI.": "Die Capture-Karte sendet kein Bild. Prüfe, ob die Konsole eingeschaltet ist, und das HDMI-Kabel.",
+    "La capturadora ha dejado de enviar imagen. Reconectando…": "Die Capture-Karte sendet kein Bild mehr. Verbindung wird wiederhergestellt…",
+    "La capturadora se ha desconectado. Se conectará sola cuando vuelva.": "Die Capture-Karte wurde getrennt. Sie verbindet sich von selbst, sobald sie wieder da ist."
   },
   "sv": {
     "Capturadora": "Inspelningsenhet",
@@ -564,7 +580,6 @@ const dictionaries={
     "Vista de capturadora": "Förhandsvisning",
     "La entrada de audio se ha desconectado. Selecciona otra entrada o vuelve a conectar.": "Ljudingången kopplades från. Välj en annan ingång eller anslut igen.",
     "Conecta una capturadora USB y actualiza los dispositivos.": "Anslut en USB-inspelningsenhet och uppdatera enhetslistan.",
-    "La capturadora se ha desconectado. Reconéctala y pulsa Conectar señal.": "Inspelningsenheten kopplades från. Anslut den igen och klicka på Anslut.",
     "Esperando señal del dispositivo": "Väntar på signal",
     "Señal conectada": "Signal ansluten",
     "Capturadora USB": "USB-inspelningsenhet",
@@ -633,7 +648,12 @@ const dictionaries={
     "Salir de la ventana mini": "Lämna minifönstret",
     "Juegos recientes": "Senaste spel",
     "Quitar {game}": "Ta bort {game}",
-    "Sin señal: Discord muestra Jonis View hasta que conectes": "Ingen signal: Discord visar Jonis View tills du ansluter"
+    "Sin señal: Discord muestra Jonis View hasta que conectes": "Ingen signal: Discord visar Jonis View tills du ansluter",
+    "Reconectando…": "Återansluter…",
+    "Cancelar": "Avbryt",
+    "La capturadora no envía imagen. Comprueba que la consola está encendida y el cable HDMI.": "Capture-kortet skickar ingen bild. Kontrollera att konsolen är på och HDMI-kabeln.",
+    "La capturadora ha dejado de enviar imagen. Reconectando…": "Capture-kortet slutade skicka bild. Återansluter…",
+    "La capturadora se ha desconectado. Se conectará sola cuando vuelva.": "Capture-kortet kopplades från. Det återansluts automatiskt när det är tillbaka."
   },
   "ru": {
     "Capturadora": "Устройство захвата",
@@ -691,7 +711,6 @@ const dictionaries={
     "Vista de capturadora": "Предпросмотр захвата",
     "La entrada de audio se ha desconectado. Selecciona otra entrada o vuelve a conectar.": "Источник звука отключён. Выберите другой вход или подключите его снова.",
     "Conecta una capturadora USB y actualiza los dispositivos.": "Подключите USB-устройство захвата и обновите список устройств.",
-    "La capturadora se ha desconectado. Reconéctala y pulsa Conectar señal.": "Устройство захвата отключено. Подключите его снова и нажмите «Подключить».",
     "Esperando señal del dispositivo": "Ожидание сигнала",
     "Señal conectada": "Сигнал подключён",
     "Capturadora USB": "USB-устройство захвата",
@@ -760,7 +779,12 @@ const dictionaries={
     "Salir de la ventana mini": "Выйти из мини-окна",
     "Juegos recientes": "Недавние игры",
     "Quitar {game}": "Удалить {game}",
-    "Sin señal: Discord muestra Jonis View hasta que conectes": "Нет сигнала: Discord показывает Jonis View, пока вы не подключитесь"
+    "Sin señal: Discord muestra Jonis View hasta que conectes": "Нет сигнала: Discord показывает Jonis View, пока вы не подключитесь",
+    "Reconectando…": "Переподключение…",
+    "Cancelar": "Отмена",
+    "La capturadora no envía imagen. Comprueba que la consola está encendida y el cable HDMI.": "Устройство захвата не передаёт изображение. Проверьте, включена ли консоль, и кабель HDMI.",
+    "La capturadora ha dejado de enviar imagen. Reconectando…": "Устройство захвата перестало передавать изображение. Переподключение…",
+    "La capturadora se ha desconectado. Se conectará sola cuando vuelva.": "Устройство захвата отключено. Оно подключится само, когда появится снова."
   }
 };
 function resolve(locale){const base=String(locale||'').toLowerCase().replace(/_/g,'-').split('-')[0];return Object.hasOwn(dictionaries,base)?base:'en';}

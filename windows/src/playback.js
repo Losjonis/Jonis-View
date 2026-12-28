@@ -40,6 +40,8 @@ window.Playback = (() => {
     const stream = audio.srcObject, token = graph;
     if (!low || !stream?.getAudioTracks().length) return;
     const ctx = new AudioContext({ latencyHint: 'interactive' });
+    // Changing or losing the output device can suspend the context: keep the sound alive.
+    ctx.onstatechange = () => { if (audioCtx === ctx && ctx.state !== 'running' && ctx.state !== 'closed') setTimeout(() => { if (audioCtx === ctx) ctx.resume().catch(() => {}); }, 250); };
     audioCtx = ctx; delay = ctx.createDelay(0.5); gain = ctx.createGain();
     ctx.createMediaStreamSource(stream).connect(delay).connect(gain).connect(ctx.destination);
     applyAudio();

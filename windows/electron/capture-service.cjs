@@ -1,5 +1,6 @@
 const { app, dialog, shell, ipcMain } = require('electron');
 const fs = require('node:fs/promises');
+const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { randomUUID } = require('node:crypto');
@@ -14,8 +15,10 @@ module.exports = function install(getWindow) {
     await fs.mkdir(folder, { recursive: true }); return folder;
   }
   const output = async ext => path.join(await directory(), `Jonis-${new Date().toISOString().replace(/[:.]/g, '-')}-${randomUUID().slice(0,8)}.${ext}`);
-  function run(args, pipe = false, timeout = 0) {
+  function run(args, pipe = false, timeout = 0, background = false) {
     const child = spawn(ffmpeg, ['-hide_banner', '-loglevel', 'error', '-y', ...args], { windowsHide: true, stdio: [pipe ? 'pipe' : 'ignore', 'ignore', 'pipe'] });
+    // Exports yield to the live picture.
+    if (background && child.pid) try { os.setPriority(child.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch {}
     const timer=timeout ? setTimeout(()=>child.kill(),timeout) : null;
     child.once('close',()=>clearTimeout(timer));child.once('error',()=>clearTimeout(timer));
     let error = ''; child.stderr.on('data', data => { error = (error + data).slice(-4000); });
@@ -27,7 +30,7 @@ module.exports = function install(getWindow) {
     if (event.sender !== getWindow()?.webContents) throw Error(t("Origen no autorizado"));
     return fn(...args);
   }); }
-  const exporter = require('./export-encoder.cjs')(run);
+  const exporter = require('./export-encoder.cjs')((args, pipe, timeout) => run(args, pipe, timeout, true));
   handle('gpu-info', () => exporter.info());
   handle('folder', directory);
   handle('choose', async () => { const result = await dialog.showOpenDialog(getWindow(), { properties: ['openDirectory', 'createDirectory'] }); if (!result.canceled) { folder = result.filePaths[0]; await fs.writeFile(preferences, JSON.stringify({folder})); } return directory(); });

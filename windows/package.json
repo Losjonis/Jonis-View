@@ -1,6 +1,6 @@
 {
   "name": "jonis-video-capture",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "Visor de capturadoras USB para Windows",
   "author": "Jonis",
@@ -19,6 +19,8 @@
     "test:discord": "node scripts/discord-check.cjs",
     "discord:asset": "node scripts/discord-asset.cjs",
     "test:replay": "node scripts/replay-persist-check.cjs",
+    "test:recovery": "node scripts/recovery-check.cjs",
+    "bench": "node scripts/capture-bench.cjs",
     "test:view": "node scripts/view-check.cjs"
   },
   "build": {

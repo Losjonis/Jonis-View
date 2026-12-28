@@ -19,7 +19,10 @@ const {spawnSync}=require('node:child_process');
  await page.keyboard.press('Escape');await page.locator('#replay-length').selectOption('0');
  const clips=(await fs.readdir(folder)).filter(f=>f.endsWith('.mp4'));assert.equal(clips.length,2);
  for(const name of clips){const result=spawnSync(require('ffmpeg-static'),['-v','info','-i',path.join(folder,name),'-f','null','-'],{encoding:'utf8'});assert.equal(result.status,0,result.stderr);assert.match(result.stderr,/Video: h264/);assert.match(result.stderr,/Audio: aac/);if(name===clips[1])assert.match(result.stderr,/Duration: 00:00:1[45]/);console.log(name,result.stderr.match(/Duration: [^,]+/)[0]);}
- await page.locator('footer [data-clip=record]').click();await page.waitForTimeout(1500);await page.locator('#connect').click();await page.waitForFunction(()=>document.getElementById('status').textContent==='Desconectado');assert.equal((await fs.readdir(folder)).filter(f=>f.endsWith('.mp4')).length,3);
+ await page.locator('footer [data-clip=record]').click();await page.waitForTimeout(1500);await page.locator('#connect').click();await page.waitForFunction(()=>document.getElementById('status').textContent==='Desconectado');
+ // The clip is converted in the background after disconnecting.
+ for(let n=0;n<200 && (await fs.readdir(folder)).filter(f=>/(?<!partial)\.mp4$/.test(f)).length<3;n++)await page.waitForTimeout(100);
+ assert.equal((await fs.readdir(folder)).filter(f=>/(?<!partial)\.mp4$/.test(f)).length,3);
  }
  // Exercise the bounded ring beyond its wrap point without waiting 80 real seconds.
  const fixture=path.join(folder,'fixture.webm');

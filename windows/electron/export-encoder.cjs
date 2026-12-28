@@ -26,7 +26,9 @@ module.exports = function createExporter(run) {
     for(const encoder of options) {
       notify(encoder.name);
       try {
-        await run([...input,'-map','0:v:0','-map','0:a?',...encoder.args,'-pix_fmt',encoder===CPU?'yuv420p':'nv12','-vf','pad=ceil(iw/2)*2:ceil(ih/2)*2','-c:a','aac','-movflags','+faststart',output]).done;
+        // Chromium's H.264 recordings announce 30 fps whatever they carry. Keep every frame with its own
+        // timestamp instead of letting FFmpeg round them to that rate, which would halve 60 fps clips.
+        await run([...input,'-map','0:v:0','-map','0:a?',...encoder.args,'-fps_mode:v','vfr','-enc_time_base:v','1:1000','-pix_fmt',encoder===CPU?'yuv420p':'nv12','-vf','pad=ceil(iw/2)*2:ceil(ih/2)*2','-c:a','aac','-movflags','+faststart',output]).done;
         return encoder.name;
       } catch(error) {
         if(encoder===CPU) throw error;

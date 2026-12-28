@@ -20,6 +20,17 @@ window.Clips = (() => {
   let held=0, retryAt=0;
   try { const length=localStorage.getItem('jonis-replay'); if(['15','30','60'].includes(length)) $('replay-length').value=length; } catch {}
   async function startReplay() { try { replay=await create('replay'); } catch(error) { retryAt=Date.now()+10000; throw error; } }
+  // Recording runs next to the live picture, all the time when replay is on. The GPU encoder does it almost
+  // for free; VP8 in software costs about a CPU core at 1080p and is only the fallback.
+  let hardwareFailed=false;
+  async function recorderFormat(track) {
+    const {width=1920,height=1080,frameRate=60}=track.getSettings(), h264='video/x-matroska;codecs=avc1.64002a,opus';
+    if(!hardwareFailed && MediaRecorder.isTypeSupported(h264)) {
+      try { if((await VideoEncoder.isConfigSupported({codec:'avc1.640033',width,height,framerate:Math.round(frameRate)||60,bitrate:12000000,hardwareAcceleration:'prefer-hardware'})).supported) return {mimeType:h264,hardware:true}; } catch {}
+    }
+    const mimeType=['video/webm;codecs=vp8,opus','video/webm'].find(type=>MediaRecorder.isTypeSupported(type));
+    return mimeType && {mimeType,hardware:false};
+  }
   function trackExport(promise) { exports.add(promise); promise.finally(()=>exports.delete(promise)).catch(()=>{}); return promise; }
   function ready() { return video.srcObject?.active && video.videoWidth > 0; }
   function update() {
@@ -28,6 +39,8 @@ window.Clips = (() => {
       button.disabled=working || closing || (action==='replay' ? !replay : !ready());
       if(action==='record') { button.classList.toggle('recording',Boolean(manual)); button.setAttribute('aria-label',manual?t("Detener clip"):t("Grabar clip")); button.title=manual?t("Detener clip · R"):t("Grabar clip · R"); window.ButtonIcons.set(button,manual?'stop':'record'); }
     }
+    // A replay whose encoder stopped by itself is useless: drop it and let it start again.
+    if(replay && replay.recorder.state==='inactive' && !working && !held) { const dead=replay; replay=null; retryAt=Date.now()+2000; dead.end(false).catch(()=>{}); }
     $('replay-length').disabled=working || closing;
     // The chosen replay length is a preference: it restarts by itself whenever there is a signal.
     if(!replay && !working && !closing && !held && ready() && !$('connect').disabled && Number($('replay-length').value) && Date.now()>=retryAt) action(startReplay);
@@ -41,15 +54,15 @@ window.Clips = (() => {
   async function create(mode) {
     if(!ready()) throw Error(t("Conecta primero la capturadora."));
     const tracks=[...video.srcObject.getVideoTracks(),...(audio.srcObject?.getAudioTracks() || [])];
-    const mime=['video/webm;codecs=vp8,opus','video/webm'].find(type=>MediaRecorder.isTypeSupported(type));
-    if(!mime) throw Error(t("Este equipo no dispone de un codificador compatible."));
-    const recorder=new MediaRecorder(new MediaStream(tracks),{mimeType:mime,videoBitsPerSecond:12000000,audioBitsPerSecond:192000,videoKeyFrameIntervalDuration:2000});
+    const chosen=await recorderFormat(tracks[0]);
+    if(!chosen) throw Error(t("Este equipo no dispone de un codificador compatible."));
+    const recorder=new MediaRecorder(new MediaStream(tracks),{mimeType:chosen.mimeType,videoBitsPerSecond:chosen.hardware && mode==='manual'?20000000:12000000,audioBitsPerSecond:192000,videoKeyFrameIntervalDuration:2000});
     const id=await api('begin',mode); let queue=Promise.resolve(),failure;
     recorder.ondataavailable=event=> { if(event.data.size) queue=queue.then(async()=>api('chunk',id,await event.data.arrayBuffer())).catch(error=>{failure=error; if(recorder.state!=='inactive') recorder.stop(); message(t("No se pudo escribir la captura. Revisa el espacio disponible."));}); };
-    recorder.onerror=event=>{ failure=event.error || Error(t("Error del codificador")); message(failure.message); };
+    recorder.onerror=event=>{ if(chosen.hardware)hardwareFailed=true; failure=event.error || Error(t("Error del codificador")); message(failure.message); };
     const stopped=new Promise(resolve=>recorder.onstop=resolve);
     try { recorder.start(500); } catch(error) { await api('finish',id,false).catch(()=>{}); throw error; }
-    return {recorder, async end(save,seconds) { if(recorder.state!=='inactive')recorder.stop(); await stopped; await queue; const file=await api('finish',id,save && !failure,seconds,$('gpu-export').checked); if(failure)throw failure; return file; }};
+    return {recorder, stopped, async end(save,seconds) { if(recorder.state!=='inactive')recorder.stop(); await stopped; await queue; const file=await api('finish',id,save && !failure,seconds,$('gpu-export').checked); if(failure)throw failure; return file; }};
   }
   async function exportClip(session,seconds) {
     message(t("Guardando clip…"));
@@ -71,9 +84,10 @@ window.Clips = (() => {
     if(!replay)return;
     const session=replay;replay=null;
     // Finalize the old stream before creating its successor; encoding/export can continue separately.
-    const promise=exportClip(session,Number($('replay-length').value));
-    await new Promise(resolve=>setTimeout(resolve,0));
-    replay=await create('replay');update();await promise;
+    // The export is not awaited: buttons and disconnecting stay available meanwhile.
+    exportClip(session,Number($('replay-length').value));
+    await session.stopped;
+    await startReplay();update();
   }
   // hold=true keeps the replay from restarting until resume(), e.g. while the audio input changes.
   async function stopAll(hold=false) {
@@ -81,7 +95,9 @@ window.Clips = (() => {
     try {
       while(working) await new Promise(resolve=>setTimeout(resolve,50));
       const a=manual,b=replay;manual=replay=null;update();
-      await Promise.allSettled([a?exportClip(a):null,b?b.end(false):null]);
+      // Only the recorder has to finish here; converting a long clip continues in the background.
+      if(a)exportClip(a);
+      await Promise.allSettled([a?.stopped,b?b.end(false):null]);
     } finally { if(!hold) held--; }
   }
   function resume() { held=Math.max(0,held-1); }
